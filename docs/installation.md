@@ -51,13 +51,13 @@ In order:
 3. Wires up the configuration files, straight after the base packages, so a later failure never leaves a half-configured shell. See [Configuration](configuration.md).
 4. Installs the language toolchains: Node through nvm, Bun, Rust through rustup, Go, and Python through uv.
 5. Installs Claude Code, herdr and NetBird.
-6. Sets up Docker: Colima on macOS, Docker Engine on Linux. On the desktop profile for Linux it also installs the desktop apps.
+6. Sets up [Kiri](https://runkiri.com), the container engine (see [Profiles](profiles.md#containers-kiri)), and points docker at it. On the desktop profile for Linux it also installs the desktop apps.
 7. Generates zsh completions.
 8. On Linux, makes zsh the login shell.
 9. Sets up your [git identity](git-identity.md) if none is set.
 10. Prints any warnings collected along the way, then starts a fresh zsh.
 
-Core steps (packages, languages, config wiring) stop the run if they fail. Optional apps (casks, GUI apps, Claude Code, herdr, NetBird, starting Colima) print a warning and the run continues. The warnings are repeated in the closing summary.
+Core steps (packages, languages, config wiring) stop the run if they fail. Optional apps (casks, GUI apps, Claude Code, herdr, NetBird, Kiri) print a warning and the run continues. The warnings are repeated in the closing summary.
 
 ## Re-running safely
 

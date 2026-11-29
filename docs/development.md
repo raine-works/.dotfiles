@@ -12,8 +12,8 @@ This page is for changing the dotfiles themselves. The repository is used by sev
 | `setup.sh` | Bootstrap: install Homebrew or git, clone, run `install.sh` |
 | `install.sh` | Profile entry point: `desktop`, `server` or `git` |
 | `lib/common.sh` | Logging, OS and architecture detection, helpers |
-| `lib/macos.sh` | Homebrew formulae and casks, Colima setup |
-| `lib/linux.sh` | apt packages, GitHub-release binaries, gh, Go, Docker, desktop apps |
+| `lib/macos.sh` | Homebrew formulae and casks, Kiri setup |
+| `lib/linux.sh` | apt packages, GitHub-release binaries, gh, Go, Kiri (and Docker's CLI on servers), desktop apps |
 | `lib/tools.sh` | Languages, Claude Code, herdr, NetBird, config wiring |
 | `lib/git.sh` | GitHub login, SSH key and identity |
 | `lib/merge_jsonc.py` | Zed settings merge |
@@ -50,7 +50,7 @@ bash scripts/smoke-check.sh
 
 They check bash and zsh syntax and that the scripts run in strict mode, run `shellcheck` and `shfmt` when installed, parse the git, Zed and starship configs, check the Zed merge, and wire the configs into a scratch `HOME` twice, verifying that your own settings are kept, that no symlinks are created and that the repository stays clean. CI (`.github/workflows/shell-quality.yml`) runs the same script on every pull request and push to `master`.
 
-To test a full server install in a throwaway container (needs Docker):
+To test a full server install in a throwaway container (needs a docker engine, such as Kiri; the container has no systemd, so the installer skips Kiri with a warning):
 
 ```bash
 docker run --rm -v "$PWD":/src:ro ubuntu:24.04 bash -c '

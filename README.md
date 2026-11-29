@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/raine-works/.dotfiles/master/setup.
 
 Already cloned? Run `~/.dotfiles/install.sh desktop` or `~/.dotfiles/install.sh server`. With no argument it asks.
 Re-running is safe: every step skips what is already installed.
-When it finishes, you're dropped into a fresh zsh with everything loaded, including Docker access on Linux (no need to log out and back in).
+When it finishes, you're dropped into a fresh zsh with everything loaded, including access to Kiri's docker socket on Linux (no need to log out and back in).
 
 ## What gets installed
 
@@ -28,13 +28,14 @@ When it finishes, you're dropped into a fresh zsh with everything loaded, includ
 | Dev utilities: fzf, ripgrep, fd, bat, eza, zoxide, btop, tmux, tree, jq, lazygit, delta | ✓ | ✓ |
 | Node (nvm), Bun, Go, Rust (rustup), Python (uv) | ✓ | ✓ |
 | gh, Claude Code, herdr | ✓ | ✓ |
-| Docker + lazydocker, kubectl, k9s, kubectx/kubens | ✓ | ✓ |
+| [Kiri](https://runkiri.com) (docker, Compose, buildx) + lazydocker, kubectl, k9s, kubectx/kubens | ✓ | engine only + Docker's CLI |
 | NetBird | GUI | CLI |
 | Zed (AI disabled), Ghostty, JetBrainsMono Nerd Font | ✓ | |
 
-On macOS everything comes from Homebrew, and Docker runs in a [Colima](https://github.com/abiosoft/colima) VM instead of Docker Desktop.
-Colima runs as a Homebrew service, so Docker is available after every login (`brew services stop colima` turns that off).
-On Linux, packages come from apt, Docker Engine from get.docker.com, and the rest from each tool's official installer or GitHub releases.
+Containers run on [Kiri](https://runkiri.com) instead of Docker Desktop, Colima or Docker Engine: the usual `docker`, `docker compose` and `docker buildx` commands, on one small daemon.
+On macOS everything comes from Homebrew (Kiri from its own tap, in a small VM that starts at login).
+On Linux, packages come from apt, Kiri runs on the machine's own kernel as a systemd service, and the rest comes from each tool's official installer or GitHub releases.
+Machines set up with Docker before keep it until you remove it; the installer switches docker to Kiri and prints the commands.
 
 ## Updating
 

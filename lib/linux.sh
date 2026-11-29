@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Linux (Debian/Ubuntu): apt packages, GitHub-release binaries, Docker Engine, desktop apps.
+# Linux (Debian/Ubuntu): apt packages, GitHub-release binaries, Kiri, desktop apps.
 
 APT_PACKAGES=(
     zsh git curl wget unzip ca-certificates gnupg build-essential vim
@@ -126,25 +126,109 @@ linux_install_go() {
     curl -fsSL "https://go.dev/dl/$version.linux-$DEB_ARCH.tar.gz" | as_root tar -xz -C /usr/local
 }
 
-linux_setup_docker() {
-    section "Docker Engine"
+# Kiri (https://runkiri.com), the container engine: Docker's API on this machine's own kernel, no
+# dockerd, run as the systemd service kiri.service. Desktop gets the full `kiri` package (the engine
+# with its docker CLI, Compose and buildx, and on x86-64 its window); server gets `kiri-lite` (the
+# engine alone, so no GTK/WebKit) with Docker's CLI, Compose and buildx from Docker's apt repository.
+# Kiri is in beta, so a failure here is a note, not the end of the run.
+linux_setup_kiri() {
+    local profile="$1" pkg=kiri lite="" installed latest
+    section "Containers (Kiri)"
+
+    if ! has_systemd; then
+        note "systemd isn't running, and Kiri runs as a systemd service; containers were skipped"
+        return 0
+    fi
+
+    # A machine keeps the flavour it has (the two packages conflict); a new one gets its profile's.
+    if kiri_pkg_installed kiri; then
+        pkg=kiri
+    elif kiri_pkg_installed kiri-lite; then
+        pkg=kiri-lite
+    elif [ "$profile" = server ]; then
+        pkg=kiri-lite
+    fi
+    if [ "$pkg" = kiri-lite ]; then lite=1; fi
+
+    if kiri_pkg_installed "$pkg"; then
+        skip "Kiri ($pkg) already installed"
+        # No apt repository yet, so nothing else upgrades it. Upgrading restarts the engine and
+        # stops its containers, so it's left to the user rather than done on every update.
+        installed="$(dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null || true)"
+        latest="$(github_latest_tag libracoder/kiri 2>/dev/null || true)"
+        latest="${latest#v}"
+        if [ -n "$latest" ] && [ -n "$installed" ] && [ "$latest" != "$installed" ]; then
+            note "Kiri $latest is out (this machine has $installed). Upgrading restarts the engine and stops its containers: curl -fsSL https://runkiri.com/install.sh | ${lite:+KIRI_LITE=1 }bash"
+        fi
+    else
+        info "Installing Kiri ($pkg)"
+        if ! KIRI_LITE="$lite" run_remote https://runkiri.com/install.sh bash >/dev/null; then
+            note "Kiri install failed; see https://docs.runkiri.com/linux/"
+            return 0
+        fi
+    fi
+
+    if [ "$pkg" = kiri-lite ]; then linux_install_docker_cli; fi
+
+    # Joins the user to the kiri group (root-equivalent, like the docker group) and enables the
+    # service. The final shell starts with the group active (reload_shell).
+    if ! id -nG "$USER" | tr ' ' '\n' | grep -x kiri >/dev/null || ! systemctl is-enabled kiri >/dev/null 2>&1; then
+        info "Giving $USER access to Kiri (the kiri group) and starting its engine"
+        as_root kiri host-access "$USER" >/dev/null ||
+            note "Kiri's engine didn't start; run 'sudo kiri host-access $USER', and see journalctl -u kiri"
+    fi
+
+    # docker uses Kiri through its own context, whichever docker CLI is installed and whatever
+    # owns /var/run/docker.sock. A context of the user's own choosing is left alone.
     if has docker; then
-        skip "docker already installed"
-    else
-        info "Installing Docker Engine (get.docker.com)"
-        curl -fsSL https://get.docker.com | as_root sh >/dev/null
+        if ! docker context inspect kiri >/dev/null 2>&1; then
+            docker context create kiri --description Kiri --docker host=unix:///run/kiri/docker.sock >/dev/null 2>&1
+        fi
+        if [ "$(docker context show 2>/dev/null)" = default ]; then
+            docker context use kiri >/dev/null 2>&1
+        fi
+        ok "docker uses Kiri (context: $(docker context show 2>/dev/null))"
     fi
 
-    if ! id -nG "$USER" | grep -w docker >/dev/null; then
-        as_root usermod -aG docker "$USER"
-        info "Added $USER to the docker group (active in the new shell at the end)"
+    # Machines set up before Kiri have Docker Engine. Its data and CLI are left alone; it only
+    # gets in the way of tools that ignore docker contexts and read /var/run/docker.sock.
+    if has dockerd; then
+        # The purge can leave Docker's socket file behind, which stops Kiri linking the path.
+        note "Docker Engine is still installed, and holds /var/run/docker.sock while it runs. Once Kiri works for you, remove it (its CLI stays, and uses Kiri): sudo systemctl disable --now docker.service docker.socket containerd.service && sudo apt-get purge -y docker-ce docker-ce-rootless-extras containerd.io && sudo ln -sfn /run/kiri/docker.sock /run/docker.sock"
     fi
+}
 
-    if has_systemd; then
-        as_root systemctl enable --now docker >/dev/null 2>&1 && ok "docker service enabled"
-    else
-        note "systemd not running; start dockerd yourself"
+# True when the Debian package is installed (not just known to dpkg).
+kiri_pkg_installed() {
+    dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep 'install ok installed' >/dev/null
+}
+
+# Docker's CLI, Compose and buildx, without its engine, from Docker's apt repository: for
+# kiri-lite, which has no CLI of its own.
+linux_install_docker_cli() {
+    if has docker && docker compose version >/dev/null 2>&1 && docker buildx version >/dev/null 2>&1; then
+        skip "docker CLI, Compose and buildx already installed"
+        return 0
     fi
+    local distro codename keyring=/etc/apt/keyrings/docker.asc
+    # shellcheck disable=SC1091 # the system's, not the repo's
+    . /etc/os-release
+    case " ${ID:-} ${ID_LIKE:-} " in
+        *" ubuntu "*) distro=ubuntu codename="${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}" ;;
+        *" debian "*) distro=debian codename="${VERSION_CODENAME:-}" ;;
+        *)
+            note "No Docker apt repository for ${ID:-this distribution}; install a docker CLI yourself"
+            return 0
+            ;;
+    esac
+    info "Installing the docker CLI, Compose and buildx (Docker's apt repo)"
+    as_root install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL "https://download.docker.com/linux/$distro/gpg" | as_root tee "$keyring" >/dev/null
+    as_root chmod go+r "$keyring"
+    echo "deb [arch=$DEB_ARCH signed-by=$keyring] https://download.docker.com/linux/$distro $codename stable" |
+        as_root tee /etc/apt/sources.list.d/docker.list >/dev/null
+    as_root apt-get update -qq
+    apt_install docker-ce-cli docker-buildx-plugin docker-compose-plugin
 }
 
 linux_install_desktop_apps() {

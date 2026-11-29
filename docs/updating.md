@@ -8,7 +8,7 @@ This zsh function:
 
 1. Runs `git pull --ff-only` in `~/.dotfiles`. If that fails, it stops.
 2. Re-runs `install.sh` with the profile saved in `~/.config/dotfiles/profile`, without starting a nested shell.
-3. Reloads your shell. On Linux, if the run added you to the `docker` group, the new shell starts with that group active.
+3. Reloads your shell. On Linux, if the run added you to the `kiri` group (Kiri's socket), the new shell starts with that group active.
 
 Most changes (zsh, prompt, git config) are live as soon as the pull finishes. The installer step picks up new tools and Zed settings.
 

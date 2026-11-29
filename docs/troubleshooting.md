@@ -10,7 +10,7 @@ The installer supports macOS and Linux with `apt`, on `x86_64` or `arm64`. Anyth
 
 ## An optional app did not install
 
-Casks, Zed, Ghostty, Claude Code, herdr, NetBird and the Nerd Font print a warning and the run continues. The warning is repeated at the end with a link or hint. Re-run the installer to retry, or install the app yourself; an app already on your system is detected and skipped.
+Casks, Zed, Ghostty, Claude Code, herdr, NetBird, Kiri and the Nerd Font print a warning and the run continues. The warning is repeated at the end with a link or hint. Re-run the installer to retry, or install the app yourself; an app already on your system is detected and skipped.
 
 ## A GitHub release asset was not found
 
@@ -22,9 +22,13 @@ On Linux the installer prints “No release asset for … matched …; skipped�
 
 ## Docker does not work
 
-- **macOS:** the installer warns “Colima failed to start; run 'colima start' to see why” or “Docker isn't answering yet”. Check the Colima log under the Homebrew prefix (`var/log/colima.log`) and `brew services info colima`.
-- **Linux, permission denied:** you were added to the `docker` group, which takes effect in a new login. The installer’s final shell already has it; other terminals need a fresh login.
-- **Linux, “systemd not running”:** start `dockerd` yourself.
+Containers run on [Kiri](https://runkiri.com) (see [Profiles](profiles.md#containers-kiri)). `kiri diag logs` shows its log, and `docker context show` should say `kiri`.
+
+- **macOS, “Kiri's engine isn't answering yet”:** the first start boots its VM. Open Kiri from Applications, which finishes any setup step that failed, and check `~/.kiri/daemon.log`.
+- **Linux, permission denied on `/run/kiri/docker.sock`:** you were added to the `kiri` group, which takes effect in a new login. The installer’s final shell already has it; other terminals need a fresh login.
+- **Linux, “Kiri's engine didn't start”:** `journalctl -u kiri` says why; then `sudo kiri host-access $USER`.
+- **Linux, “systemd isn't running”:** Kiri runs as a systemd service, so containers were skipped (common inside containers and WSL without systemd).
+- **docker still reaches the old engine:** `docker context use kiri`. Tools that ignore contexts (Testcontainers, docker-py) use `/var/run/docker.sock`, which Docker Engine keeps while it runs; remove it with the command the installer printed.
 
 ## Fonts or icons look wrong
 

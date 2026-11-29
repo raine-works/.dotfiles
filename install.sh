@@ -15,7 +15,7 @@ export DOTFILES_DIR USER
 . "$DOTFILES_DIR/lib/common.sh"
 detect_platform
 # So re-runs find what earlier runs installed.
-PATH="$LOCAL_BIN:$HOME/.cargo/bin:$HOME/.bun/bin:/usr/local/go/bin:$PATH"
+PATH="$LOCAL_BIN:$HOME/.cargo/bin:$HOME/.bun/bin:/usr/local/go/bin:$PATH:$HOME/.kiri/bin"
 # shellcheck source=lib/macos.sh
 . "$DOTFILES_DIR/lib/macos.sh"
 # shellcheck source=lib/linux.sh
@@ -80,9 +80,9 @@ main() {
     install_cli_apps "$profile"
 
     if [ "$OS" = macos ]; then
-        macos_setup_docker
+        macos_setup_kiri
     else
-        linux_setup_docker
+        linux_setup_kiri "$profile"
         if [ "$profile" = desktop ]; then linux_install_desktop_apps; fi
     fi
 
