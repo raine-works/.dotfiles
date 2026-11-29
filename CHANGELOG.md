@@ -3,7 +3,7 @@
 Changes worth noting go under `## Unreleased`; the release pull request turns that heading into the version it
 releases.
 
-## Unreleased
+## 2.0.0
 
 - Containers run on [Kiri](https://runkiri.com) instead of Docker Engine (Linux) and Colima (macOS). Servers get
   Kiri's engine alone with Docker's CLI, Compose and buildx; desktops get the full Kiri. Machines set up before keep
