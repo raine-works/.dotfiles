@@ -42,7 +42,7 @@ Each file in `zsh/tools/` configures one tool and returns immediately if that to
 | File | What it does |
 | :--- | :--- |
 | `bun.zsh` | Adds `~/.bun/bin` to `PATH` and Bun’s completions |
-| `docker.zsh` | Aliases `d`, `dps`, `dc`, `dcu`, `dcd`, `lzd`, and `dstop` to stop all running containers |
+| `docker.zsh` | Adds Kiri's `~/.kiri/bin` (macOS) to the end of `PATH`; aliases `d`, `dps`, `dc`, `dcu`, `dcd`, `lzd`, and `dstop` to stop all running containers |
 | `go.zsh` | Adds Go and `$GOPATH/bin` (default `~/go`) to `PATH` |
 | `kubernetes.zsh` | Sets `KUBECONFIG`, adds `k`, `ka`, `ke`, `kg`, `kd`, `kgpo`, `kgd`, `kgs`, `kgpow`, `kl`, `kdel`, `kc`, `kns`, and the fzf helpers `kdelp` (delete pods after confirming), `klp` and `klns` (follow a pod’s logs) |
 | `node.zsh` | Loads nvm and its completion |

@@ -61,21 +61,21 @@ as_root() {
 
 has_systemd() { [ -d /run/systemd/system ]; }
 
-# In the docker group (per /etc/group) but this session started before that,
+# In the kiri group (per /etc/group) but this session started before that,
 # so the session doesn't have it yet.
-docker_group_pending() {
-    getent group docker 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -x "$USER" >/dev/null &&
-        ! id -nG | tr ' ' '\n' | grep -x docker >/dev/null
+kiri_group_pending() {
+    getent group kiri 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -x "$USER" >/dev/null &&
+        ! id -nG | tr ' ' '\n' | grep -x kiri >/dev/null
 }
 
-# Replace this process with a fresh login zsh, picking up a newly added docker
-# group if needed (like newgrp). Only when there's a terminal to hand over.
+# Replace this process with a fresh login zsh, picking up a newly added kiri
+# group (Kiri's socket) if needed, like newgrp. Only when there's a terminal to hand over.
 reload_shell() {
     { : </dev/tty; } 2>/dev/null || return 0
     has zsh || return 0
-    if [ "$OS" = linux ] && docker_group_pending && has sg; then
-        info "Starting zsh with the docker group active"
-        exec sg docker -c 'exec zsh -l' </dev/tty
+    if [ "$OS" = linux ] && kiri_group_pending && has sg; then
+        info "Starting zsh with the kiri group active"
+        exec sg kiri -c 'exec zsh -l' </dev/tty
     fi
     exec zsh -l </dev/tty
 }

@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# macOS: Homebrew packages and Colima-based Docker.
+# macOS: Homebrew packages and Kiri, the container engine.
 
 BREW_FORMULAE=(
     # core
@@ -10,8 +10,8 @@ BREW_FORMULAE=(
     go uv
     # cli tools
     gh herdr
-    # containers
-    colima docker docker-compose docker-buildx lazydocker kubernetes-cli k9s kubectx
+    # containers (Kiri, from its own tap, brings the docker CLI, Compose and buildx)
+    lazydocker kubernetes-cli k9s kubectx
 )
 
 # cask|path that means it's already installed (e.g. installed by hand, outside Homebrew;
@@ -89,51 +89,66 @@ macos_install_packages() {
     ok "Desktop apps ready"
 }
 
-macos_setup_docker() {
-    section "Docker (Colima)"
+# Kiri (https://runkiri.com): Docker's API in one small Linux VM, with its own docker CLI, Compose
+# and buildx, from its Homebrew tap. Kiri updates itself. Its `kiri setup` adds ~/.kiri/bin to PATH
+# with one marked line in ~/.zprofile and ~/.zshrc; it has no flag to skip that, so this is the one
+# installer that edits rc files. Kiri is in beta, so a failure here is a note, not the end of the run.
+macos_setup_kiri() {
+    section "Containers (Kiri)"
+    local app="" dir kiri="$HOME/.kiri/bin/kiri"
 
-    # Let the docker CLI find Homebrew's compose and buildx plugins.
-    local config="$HOME/.docker/config.json" plugins tmp
-    plugins="$(brew --prefix)/lib/docker/cli-plugins"
-    mkdir -p "$HOME/.docker"
-    [ -s "$config" ] || echo '{}' >"$config"
-    tmp="$(mktemp)"
-    jq --arg dir "$plugins" '.cliPluginsExtraDirs = ((.cliPluginsExtraDirs // []) - [$dir] + [$dir])' "$config" >"$tmp" && mv "$tmp" "$config"
-    ok "Compose and buildx plugins registered"
-
-    # The first start creates the VM with these settings; later starts reuse them.
-    if [ ! -f "$HOME/.colima/default/colima.yaml" ]; then
-        info "Creating Colima VM"
-        if ! colima start --vm-type vz --vz-rosetta --cpu 4 --memory 8 --disk 60; then
-            note "Colima failed to start; run 'colima start' to see why"
+    for dir in /Applications "$HOME/Applications"; do
+        if [ -d "$dir/Kiri.app" ]; then app="$dir/Kiri.app"; fi
+    done
+    if [ -n "$app" ]; then
+        skip "Kiri already installed"
+    else
+        info "Installing Kiri (libracoder/kiri tap)"
+        if ! brew install --quiet --cask libracoder/kiri/kiri; then
+            note "Kiri install failed; see https://docs.runkiri.com/install/"
             return 0
         fi
+        app=/Applications/Kiri.app
     fi
 
-    # Run it as a Homebrew service so it starts at login. A VM started by hand
-    # is stopped first so the service owns the only instance.
-    if brew services info colima --json | jq -e '.[0].running' >/dev/null; then
-        skip "Colima already starts at login"
-    else
-        info "Setting Colima to start at login"
-        if colima status >/dev/null 2>&1; then colima stop >/dev/null 2>&1 || true; fi
-        brew services start colima >/dev/null
-        ok "Colima starts at login (brew services)"
+    # What opening the app the first time does, done here so docker works right away: the kiri
+    # context (made current, with --use, over Colima's or Docker Desktop's), the docker and kiri
+    # commands, the kiri-build builder and the login item. --no-domains skips the password prompt
+    # for *.kiri.local names; the window offers them later.
+    if [ -x "$kiri" ]; then
+        skip "Kiri already set up"
+        # Set up by opening the app, which keeps another engine's context: Colima's is replaced.
+        if [ "$("$HOME/.kiri/bin/docker" context show 2>/dev/null)" = colima ]; then
+            "$HOME/.kiri/bin/docker" context use kiri >/dev/null 2>&1 ||
+                note "Couldn't switch docker to Kiri; run 'docker context use kiri'"
+        fi
+    elif ! "$app/Contents/MacOS/kiri" setup --use --no-domains >/dev/null; then
+        note "Kiri's setup failed; open Kiri from Applications to finish it"
+        return 0
     fi
 
-    # While starting, Colima briefly switches docker to the default context, so
-    # wait until docker answers on the current context, not just `colima status`.
+    # The first start boots the VM.
     for _ in $(seq 1 60); do
-        [ "$(docker context show 2>/dev/null)" = colima ] && docker info >/dev/null 2>&1 && break
+        "$kiri" ps >/dev/null 2>&1 && break
         sleep 2
     done
-    if docker info >/dev/null 2>&1; then
-        ok "Docker is ready (context: colima)"
+    if "$kiri" ps >/dev/null 2>&1; then
+        ok "Kiri is ready (docker context: kiri)"
     else
-        note "Docker isn't answering yet; see $(brew --prefix)/var/log/colima.log"
+        note "Kiri's engine isn't answering yet; open Kiri from Applications, or see ~/.kiri/daemon.log"
     fi
 
+    # Machines set up before Kiri ran Docker in Colima, as a login service. Left running, it would
+    # boot a second VM at every login and take the docker context back (its autoActivate), so the
+    # service is stopped; its VM, images and volumes stay until the user removes them.
+    if has colima; then
+        if brew services info colima --json 2>/dev/null | jq -e '.[0].running' >/dev/null 2>&1; then
+            info "Stopping Colima's login service (its VM and data stay)"
+            brew services stop colima >/dev/null 2>&1 || note "Couldn't stop Colima's login service: brew services stop colima"
+        fi
+        note "Colima is no longer used: docker now runs on Kiri, and Colima no longer starts at login. Once Kiri works for you, remove it and Homebrew's docker tools (Kiri brings its own): colima delete; brew uninstall colima docker docker-compose docker-buildx"
+    fi
     if [ -d /Applications/Docker.app ]; then
-        note "Docker Desktop is still installed. Once Colima works for you, remove it with: brew uninstall --cask docker-desktop (or drag Docker.app to the Trash)"
+        note "Docker Desktop is still installed. Kiri can copy its images and volumes over (kiri import desktop-linux --list); then remove it with: brew uninstall --cask docker-desktop (or drag Docker.app to the Trash)"
     fi
 }
