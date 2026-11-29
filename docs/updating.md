@@ -31,7 +31,7 @@ The installer does not upgrade tools that are already installed; use Homebrew (`
 dotfiles version
 ```
 
-prints the release your clone is on, such as `v1.2.0`, or `v1.2.0-3-gabc1234` when it's three commits past it (`dotfiles update` follows `master`, which can be ahead of the latest release). Each release and what changed in it is on the repository's GitHub releases page and in `CHANGELOG.md`.
+prints the release your clone is on, such as `v1.2.0`, or `v1.2.0-3-gabc1234` when it's three commits past it (`dotfiles update` follows `master`, which can be ahead of the latest release), or `unreleased (<commit>)` when the clone has no release tags. Each release and what changed in it is on the repository's GitHub releases page and in `CHANGELOG.md`.
 
 ## Without the function
 
