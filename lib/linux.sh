@@ -182,12 +182,13 @@ linux_setup_kiri() {
     # owns /var/run/docker.sock. A context of the user's own choosing is left alone.
     if has docker; then
         if ! docker context inspect kiri >/dev/null 2>&1; then
-            docker context create kiri --description Kiri --docker host=unix:///run/kiri/docker.sock >/dev/null 2>&1
+            docker context create kiri --description Kiri --docker host=unix:///run/kiri/docker.sock >/dev/null 2>&1 ||
+                note "Couldn't create the kiri docker context (is ~/.docker yours?): docker context create kiri --docker host=unix:///run/kiri/docker.sock"
         fi
         if [ "$(docker context show 2>/dev/null)" = default ]; then
-            docker context use kiri >/dev/null 2>&1
+            docker context use kiri >/dev/null 2>&1 || note "Couldn't switch docker to Kiri; run 'docker context use kiri'"
         fi
-        ok "docker uses Kiri (context: $(docker context show 2>/dev/null))"
+        ok "docker context: $(docker context show 2>/dev/null)"
     fi
 
     # Machines set up before Kiri have Docker Engine. Its data and CLI are left alone; it only
@@ -210,25 +211,31 @@ linux_install_docker_cli() {
         skip "docker CLI, Compose and buildx already installed"
         return 0
     fi
-    local distro codename keyring=/etc/apt/keyrings/docker.asc
+    local distro codename keyring=/etc/apt/keyrings/docker.asc list=/etc/apt/sources.list.d/docker.list
     # shellcheck disable=SC1091 # the system's, not the repo's
     . /etc/os-release
     case " ${ID:-} ${ID_LIKE:-} " in
         *" ubuntu "*) distro=ubuntu codename="${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}" ;;
         *" debian "*) distro=debian codename="${VERSION_CODENAME:-}" ;;
-        *)
-            note "No Docker apt repository for ${ID:-this distribution}; install a docker CLI yourself"
-            return 0
-            ;;
+        *) distro="" codename="" ;;
     esac
+    if [ -z "$distro" ] || [ -z "$codename" ]; then
+        note "No Docker apt repository for ${ID:-this distribution} ${codename:-(no codename)}; install a docker CLI yourself"
+        return 0
+    fi
     info "Installing the docker CLI, Compose and buildx (Docker's apt repo)"
     as_root install -d -m 0755 /etc/apt/keyrings
-    curl -fsSL "https://download.docker.com/linux/$distro/gpg" | as_root tee "$keyring" >/dev/null
-    as_root chmod go+r "$keyring"
-    echo "deb [arch=$DEB_ARCH signed-by=$keyring] https://download.docker.com/linux/$distro $codename stable" |
-        as_root tee /etc/apt/sources.list.d/docker.list >/dev/null
-    as_root apt-get update -qq
-    apt_install docker-ce-cli docker-buildx-plugin docker-compose-plugin
+    # A repository that doesn't work (no suite for a new release yet, no network) is taken out
+    # again, so it can't break the core apt-get update on the next run.
+    if ! curl -fsSL "https://download.docker.com/linux/$distro/gpg" | as_root tee "$keyring" >/dev/null ||
+        ! as_root chmod go+r "$keyring" ||
+        ! echo "deb [arch=$DEB_ARCH signed-by=$keyring] https://download.docker.com/linux/$distro $codename stable" |
+        as_root tee "$list" >/dev/null ||
+        ! as_root apt-get update -qq ||
+        ! apt_install docker-ce-cli docker-buildx-plugin docker-compose-plugin; then
+        as_root rm -f "$list"
+        note "Couldn't install the docker CLI from Docker's apt repository ($distro $codename); install a docker CLI yourself"
+    fi
 }
 
 linux_install_desktop_apps() {

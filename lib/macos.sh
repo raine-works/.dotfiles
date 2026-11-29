@@ -108,7 +108,8 @@ macos_setup_kiri() {
         skip "Kiri already set up"
         # Set up by opening the app, which keeps another engine's context: Colima's is replaced.
         if [ "$("$HOME/.kiri/bin/docker" context show 2>/dev/null)" = colima ]; then
-            "$HOME/.kiri/bin/docker" context use kiri >/dev/null 2>&1
+            "$HOME/.kiri/bin/docker" context use kiri >/dev/null 2>&1 ||
+                note "Couldn't switch docker to Kiri; run 'docker context use kiri'"
         fi
     elif ! "$app/Contents/MacOS/kiri" setup --use --no-domains >/dev/null; then
         note "Kiri's setup failed; open Kiri from Applications to finish it"
@@ -126,9 +127,15 @@ macos_setup_kiri() {
         note "Kiri's engine isn't answering yet; open Kiri from Applications, or see ~/.kiri/daemon.log"
     fi
 
-    # Machines set up before Kiri ran Docker in Colima. Nothing of it is removed here.
+    # Machines set up before Kiri ran Docker in Colima, as a login service. Left running, it would
+    # boot a second VM at every login and take the docker context back (its autoActivate), so the
+    # service is stopped; its VM, images and volumes stay until the user removes them.
     if has colima; then
-        note "Colima is no longer used: docker now runs on Kiri. Once Kiri works for you, remove it and Homebrew's docker tools (Kiri brings its own): brew services stop colima; colima delete; brew uninstall colima docker docker-compose docker-buildx"
+        if brew services info colima --json 2>/dev/null | jq -e '.[0].running' >/dev/null 2>&1; then
+            info "Stopping Colima's login service (its VM and data stay)"
+            brew services stop colima >/dev/null 2>&1 || note "Couldn't stop Colima's login service: brew services stop colima"
+        fi
+        note "Colima is no longer used: docker now runs on Kiri, and Colima no longer starts at login. Once Kiri works for you, remove it and Homebrew's docker tools (Kiri brings its own): colima delete; brew uninstall colima docker docker-compose docker-buildx"
     fi
     if [ -d /Applications/Docker.app ]; then
         note "Docker Desktop is still installed. Kiri can copy its images and volumes over (kiri import desktop-linux --list); then remove it with: brew uninstall --cask docker-desktop (or drag Docker.app to the Trash)"
