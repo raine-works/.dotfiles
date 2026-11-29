@@ -10,6 +10,6 @@
 | [Customizing](customizing.md) | Where your own settings go for zsh, git, starship, Ghostty and Zed |
 | [Shell](shell.md) | The zsh setup, aliases, functions and per-tool files |
 | [Git identity](git-identity.md) | GitHub login, the per-machine SSH key and signed commits |
-| [Updating](updating.md) | `dotfiles update` and what a re-run touches |
+| [Updating](updating.md) | `dotfiles update`, what a re-run touches, and which version you're on |
 | [Troubleshooting](troubleshooting.md) | Common problems and how to recover |
-| [Development](development.md) | Repository layout, conventions, adding tools and testing |
+| [Development](development.md) | Repository layout, conventions, adding tools, testing and releasing |
