@@ -46,6 +46,8 @@ Pulls the latest shared config, re-runs the installer with the profile this mach
 Most changes (zsh, prompt, git config) are live as soon as the pull finishes; the installer step picks up new tools and Zed settings.
 Your own settings are never overwritten (see Customizing).
 
+Releases are tagged `v<version>` ([releases](https://github.com/raine-works/.dotfiles/releases), [changelog](CHANGELOG.md)); `dotfiles version` shows which one a machine is on.
+
 ## Git identity
 
 The last step logs in with `gh` and sets up git from your GitHub account:

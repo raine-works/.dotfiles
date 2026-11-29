@@ -25,6 +25,14 @@ Every installer step checks for what is already installed and skips it. Your fil
 
 The installer does not upgrade tools that are already installed; use Homebrew (`brew upgrade`) or apt for that.
 
+## Which version you're on
+
+```bash
+dotfiles version
+```
+
+prints the release your clone is on, such as `v1.2.0`, or `v1.2.0-3-gabc1234` when it's three commits past it (`dotfiles update` follows `master`, which can be ahead of the latest release). Each release and what changed in it is on the repository's GitHub releases page and in `CHANGELOG.md`.
+
 ## Without the function
 
 If the function is not available, run the installer yourself:
