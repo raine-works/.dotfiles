@@ -40,6 +40,10 @@ has the repository layout, how to add a tool, app or shared config, and how to t
 
 Both `install.sh` and `dotfiles update` finish by replacing the process with a fresh `zsh -l`. If the run just added the user to the `docker` group, they start it through `sg docker` so Docker works without logging out (`reload_shell` in `lib/common.sh`; the zsh copy is in `dotfiles()`). `dotfiles update` sets `DOTFILES_NO_RELOAD=1` so the installer doesn't start a nested shell.
 
+## Releases
+
+Merge the release pull request: `release-pr.yml` (Raineworks' shared Release pull request) keeps one pull request, `Release v<version>`, open on `master` with the next version: major for a breaking change (`type!:`), minor for a `feat`, patch for anything else that ships (a change to `install.sh`, `setup.sh`, `lib/` or a shared config). Merging it bumps `version.json`, and when Shell Quality passes the `Release` workflow creates `v<version>`. Never bump the version by hand; title pull requests as Conventional Commits, and a change worth noting adds its entry under `## Unreleased` in `CHANGELOG.md`. How it works: [Development](docs/development.md#releasing).
+
 ## Adding things
 
 - A CLI tool or desktop app is added for both OSes, never just one. A new shared config gets a `hook_<tool>` in `lib/tools.sh` that creates or updates a user-owned entry file pointing at it; never a symlink. The steps are in [Development](docs/development.md#adding-things).

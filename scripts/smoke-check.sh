@@ -39,6 +39,13 @@ git config -f git/config --list >/dev/null
 python3 -c 'import json, sys; json.load(open(sys.argv[1]))' zed/settings.json
 python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' starship/starship.toml
 
+step "version.json holds a major.minor.patch version"
+python3 - version.json <<'PY'
+import json, re, sys
+v = json.load(open(sys.argv[1]))["version"]
+assert re.fullmatch(r"\d+\.\d+\.\d+", v), v
+PY
+
 step "Zed merge keeps local values and forces disable_ai"
 mkdir -p "$TMP_HOME/.config/zed"
 printf '{\n  // comment\n  "disable_ai": false,\n  "ui_font_size": 20,\n}\n' >"$TMP_HOME/.config/zed/settings.json"

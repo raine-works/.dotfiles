@@ -1,0 +1,28 @@
+# Keeps one pull request open with the next release (`Release v<version>`), its version worked out from what's been
+# merged since the last: merging it is the release, published by the repository's own release workflow. The workflow
+# is Raineworks', in raine-works/agents (.github/workflows/release-pr.yml): this file only calls it, and comes from the
+# raineworks-base skill's templates/workflows/release-pr.yml. Change the workflow there, for every repository at once;
+# here, only its inputs (with:). The Base rules check moves the pin when the shared workflows change.
+name: Release pull request
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-pr:
+    name: Release pull request
+    uses: raine-works/agents/.github/workflows/release-pr.yml@badd021c7a24f73f3b119255d3028abfd3863e2d # raine-works/agents master
+    secrets: inherit
+    # What ships is what an install runs or loads: the installers, their lib/, and the shared configs. Docs, CI and
+    # scripts/ (the checks) don't.
+    with:
+      version-files: |
+        version.json
+      paths: ^(install\.sh|setup\.sh|lib|zsh|starship|git|ghostty|zed)(/|$)
+      ignore: ''
+      name: 浮世 dotfiles

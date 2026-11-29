@@ -18,6 +18,7 @@ This page is for changing the dotfiles themselves. The repository is used by sev
 | `lib/git.sh` | GitHub login, SSH key and identity |
 | `lib/merge_jsonc.py` | Zed settings merge |
 | `scripts/smoke-check.sh` | Offline checks, also run in CI |
+| `version.json`, `CHANGELOG.md` | The release version and its changelog (see [Releasing](#releasing)) |
 | `zsh/`, `starship/`, `git/`, `ghostty/`, `zed/` | The shared configs |
 
 ## Conventions
@@ -61,3 +62,11 @@ docker run --rm -v "$PWD":/src:ro ubuntu:24.04 bash -c '
 ```
 
 Don’t run the installer on a machine you care about while testing changes to it.
+
+## Releasing
+
+The version lives in `version.json`, and each release is a `v<version>` tag with a GitHub release.
+
+On every push to `master`, the release pull request workflow (`.github/workflows/release-pr.yml`, Raineworks’ shared one) keeps one pull request, `Release v<version>`, open with the next version: major for a breaking change (`type!:`), minor for a `feat`, patch for anything else that ships. What ships is what an install runs or loads: `install.sh`, `setup.sh`, `lib/` and the shared configs (`zsh/`, `starship/`, `git/`, `ghostty/`, `zed/`); a change only to docs, CI or `scripts/` isn’t released. Pull request titles follow Conventional Commits (`feat: …`, `fix: …`, `feat!: …`) so the bump comes out right.
+
+To release, merge that pull request; don’t bump the version by hand. Once Shell Quality passes on `master`, the release workflow (`.github/workflows/release.yaml`) tags `v<version>` and publishes the GitHub release with generated notes. A change worth noting adds its entry under `## Unreleased` in `CHANGELOG.md`; the release pull request turns that heading into the version.
