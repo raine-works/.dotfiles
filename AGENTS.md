@@ -25,10 +25,10 @@ has the repository layout, how to add a tool, app or shared config, and how to t
 - **Profiles:** shared steps run for both; gate desktop-only work with `if [ "$profile" = desktop ]`. Don't use `[ … ] && cmd` as the last line of a function: under `set -e` a false test fails the caller.
 - **Idempotence:** every install checks first (`has <cmd>` or a path test) and calls `skip` when already present.
 - **No rc edits by installers:** pass the tool's flag (`PROFILE=/dev/null` for nvm, `--no-modify-path` for rustup, `UV_NO_MODIFY_PATH=1`, `SHELL=/bin/sh` for bun). PATH setup lives in `zsh/tools/`. The one exception is `kiri setup` on macOS, which adds a marked PATH line to `~/.zprofile` and `~/.zshrc` and has no flag to skip it (Kiri.app runs it on first open anyway); `zsh/tools/docker.zsh` adds the same directory so the shared config doesn't depend on it.
-- **Containers are Kiri's:** don't add Docker Engine, Colima or Docker Desktop back, and never remove the old engine from a user's machine: `note` the commands instead.
+- **Containers are Kiri's:** don't add Docker Engine, Colima or Docker Desktop back, and never remove the old engine or its data from a user's machine: `note` the commands instead (stopping Colima's login service, which would take docker back, is the one thing done for them).
 - **Linux binaries** go to `~/.local/bin`; prefer apt, then `github_bin <cmd> <repo> <asset-regex>` with `$ARCH_RE`.
 - **Warnings** that the user must act on go through `note` so they repeat in the final summary.
-- **Failure policy:** core steps (packages, languages, config wiring) stop the run. Optional apps (casks, GUI apps, Claude Code, herdr, NetBird, Kiri) `note` and continue. Config wiring runs right after the base packages so a later failure never leaves a half-migrated shell. Anything may already be installed outside the package manager (e.g. a hand-installed font or app), so check for it first.
+- **Failure policy:** core steps (packages, languages, config wiring) stop the run. Optional apps (casks, GUI apps such as the Herdr app, Claude Code, the herdr TUI, NetBird, Kiri) `note` and continue. Config wiring runs right after the base packages so a later failure never leaves a half-migrated shell. Anything may already be installed outside the package manager (e.g. a hand-installed font or app), so check for it first.
 - **zsh tool files** guard themselves: `(( $+commands[tool] )) || return 0`, or a directory test when the file adds the tool to PATH. They're sourced before `compinit`, so they may extend `fpath`.
 - **Completions** are generated once at install into `~/.local/share/zsh/site-functions`, not at shell startup.
 - **Git identity** is only ever written to the user's `~/.gitconfig`, never the tracked config.
@@ -40,6 +40,10 @@ has the repository layout, how to add a tool, app or shared config, and how to t
 `dotfiles update` (zsh function in `zsh/aliases.zsh`) runs `git pull --ff-only`, then `install.sh <profile>` with the profile saved in `~/.config/dotfiles/profile`. Anything a re-run touches must leave user customizations alone: the git identity step only runs when `user.email` is unset (`ensure_git_identity`), unless invoked as `install.sh git`.
 
 Both `install.sh` and `dotfiles update` finish by replacing the process with a fresh `zsh -l`. If the run just added the user to the `kiri` group (Kiri's socket, on Linux), they start it through `sg kiri` so docker works without logging out (`reload_shell` in `lib/common.sh`; the zsh copy is in `dotfiles()`). `dotfiles update` sets `DOTFILES_NO_RELOAD=1` so the installer doesn't start a nested shell.
+
+## Releases
+
+Merge the release pull request: `release-pr.yml` (Raineworks' shared Release pull request) keeps one pull request, `Release v<version>`, open on `master` with the next version: major for a breaking change (`type!:`), minor for a `feat`, patch for anything else that ships (a change to `install.sh`, `setup.sh`, `lib/` or a shared config). Merging it bumps `version.json`, and when Shell Quality passes the `Release` workflow creates `v<version>`. Never bump the version by hand; title pull requests as Conventional Commits, and a change worth noting adds its entry under `## Unreleased` in `CHANGELOG.md`. How it works: [Development](docs/development.md#releasing).
 
 ## Adding things
 

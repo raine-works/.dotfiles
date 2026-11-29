@@ -50,8 +50,8 @@ In order:
 2. Installs system packages (Homebrew on macOS, apt and GitHub releases on Linux).
 3. Wires up the configuration files, straight after the base packages, so a later failure never leaves a half-configured shell. See [Configuration](configuration.md).
 4. Installs the language toolchains: Node through nvm, Bun, Rust through rustup, Go, and Python through uv.
-5. Installs Claude Code, herdr and NetBird.
-6. Sets up [Kiri](https://runkiri.com), the container engine (see [Profiles](profiles.md#containers-kiri)), and points docker at it. On the desktop profile for Linux it also installs the desktop apps.
+5. Installs Claude Code, the herdr TUI and NetBird.
+6. Sets up [Kiri](https://runkiri.com), the container engine (see [Profiles](profiles.md#containers-kiri)), and points docker at it. On the desktop profile for Linux it also installs the desktop apps (Zed, Ghostty, the Herdr app, the Nerd Font).
 7. Generates zsh completions.
 8. On Linux, makes zsh the login shell.
 9. Sets up your [git identity](git-identity.md) if none is set.

@@ -7,20 +7,20 @@ The installer has two profiles. Both install the same shell setup and developer 
 | zsh config, starship prompt, git config | yes | yes |
 | Dev utilities: fzf, ripgrep, fd, bat, eza, zoxide, btop, tmux, tree, jq, lazygit, delta | yes | yes |
 | Node (nvm), Bun, Go, Rust (rustup), Python (uv) | yes | yes |
-| gh, Claude Code, herdr | yes | yes |
+| gh, Claude Code, herdr TUI | yes | yes |
 | [Kiri](https://runkiri.com) with docker, Compose and buildx; lazydocker, kubectl, k9s, kubectx and kubens | yes | yes (Kiri's engine without its window) |
 | NetBird | GUI | CLI |
-| Zed (AI disabled), Ghostty, JetBrainsMono Nerd Font | yes | no |
+| Zed (AI disabled), Ghostty, Herdr app, JetBrainsMono Nerd Font | yes | no |
 
 ## macOS
 
 Everything comes from Homebrew, apart from the languages that have their own installers (Node, Bun and Rust).
 
-Formulae, for both profiles: git, curl, wget, jq, starship, zsh-autosuggestions, zsh-syntax-highlighting, fzf, ripgrep, fd, bat, eza, zoxide, btop, tmux, tree, lazygit, git-delta, go, uv, gh, herdr, lazydocker, kubernetes-cli, k9s and kubectx.
+Formulae, for both profiles: git, curl, wget, jq, starship, zsh-autosuggestions, zsh-syntax-highlighting, fzf, ripgrep, fd, bat, eza, zoxide, btop, tmux, tree, lazygit, git-delta, go, uv, gh, herdr (the TUI), lazydocker, kubernetes-cli, k9s and kubectx.
 
 Kiri, for both profiles, is a cask from its own tap (`libracoder/kiri/kiri`).
 
-Casks, desktop only: Ghostty, Zed and the JetBrainsMono Nerd Font. A cask is skipped if the app or font is already installed by hand. If a cask fails to install, the installer warns and continues.
+Casks, desktop only: Ghostty, Zed, the Herdr app (`herdr-app`, Apple silicon only) and the JetBrainsMono Nerd Font. A cask is skipped if the app or font is already installed by hand (an app counts in `/Applications` or `~/Applications`). If a cask fails to install, the installer warns and continues.
 
 Containers run on Kiri; see [Containers (Kiri)](#containers-kiri).
 
@@ -32,14 +32,14 @@ Containers run on Kiri; see [Containers (Kiri)](#containers-kiri).
 - `fd` and `bat` are linked into `~/.local/bin`, because Debian names them `fdfind` and `batcat`.
 - **Go** is installed from the official tarball to `/usr/local/go`.
 - **Kiri**, from its install script; see [Containers (Kiri)](#containers-kiri).
-- **Desktop apps:** Zed (its install script), Ghostty (the `ghostty-ubuntu` .deb build) and the JetBrainsMono Nerd Font (into `~/.local/share/fonts`).
+- **Desktop apps:** Zed (its install script), Ghostty (the `ghostty-ubuntu` .deb build), the Herdr app (its install script: the app in `~/.local/share/herdr-app` with a launcher entry, `herdr-app` and herdr-core's `hc` in `~/.local/bin`; it updates itself) and the JetBrainsMono Nerd Font (into `~/.local/share/fonts`).
 - zsh is set as your login shell. Where that is not possible (accounts managed by a directory service), `~/.bashrc` hands interactive shells to zsh instead, with a line marked `# dotfiles-managed`. Non-interactive bash sessions (scp, rsync, remote commands) are not affected.
 
 ## On both systems
 
 - **Node** through nvm, with the latest LTS as the default.
 - **Bun**, **Rust** through rustup, and **Python** through uv (`uv python install --default`, which puts `python` and `python3` in `~/.local/bin`).
-- **Claude Code**, **herdr** and **NetBird**, each from its official installer. The server profile installs NetBird without its GUI.
+- **Claude Code**, the **herdr** TUI and **NetBird**, each from its official installer (on macOS herdr is a formula). The Herdr app, the GUI, is desktop only; it's a separate program from the TUI, with its own server (herdr-core), so agents started in one don't show in the other. The server profile installs NetBird without its GUI.
 - **zsh completions** for gh, kubectl, docker, uv, rustup and cargo, generated once at install into `~/.local/share/zsh/site-functions`.
 
 ## Containers (Kiri)

@@ -257,6 +257,16 @@ linux_install_desktop_apps() {
             note "Ghostty install failed; see https://ghostty.org/docs/install/binary"
     fi
 
+    # The Herdr app (the GUI; the herdr TUI is in both profiles). Its installer puts it in
+    # ~/.local/share/herdr-app with a launcher entry, adds herdr-core if missing, and edits no rc files.
+    if has herdr-app || [ -x "$LOCAL_BIN/herdr-app" ]; then
+        skip "Herdr app already installed"
+    else
+        info "Installing the Herdr app"
+        run_remote https://releases.herdr.dev/app/install.sh sh >/dev/null ||
+            note "Herdr app install failed; see https://herdr.dev/download/"
+    fi
+
     local font_dir="$HOME/.local/share/fonts/JetBrainsMonoNerd"
     if [ -d "$font_dir" ]; then
         skip "JetBrainsMono Nerd Font already installed"

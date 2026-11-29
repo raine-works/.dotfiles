@@ -27,10 +27,10 @@ When it finishes, you're dropped into a fresh zsh with everything loaded, includ
 | zsh config, starship prompt, git config | ✓ | ✓ |
 | Dev utilities: fzf, ripgrep, fd, bat, eza, zoxide, btop, tmux, tree, jq, lazygit, delta | ✓ | ✓ |
 | Node (nvm), Bun, Go, Rust (rustup), Python (uv) | ✓ | ✓ |
-| gh, Claude Code, herdr | ✓ | ✓ |
+| gh, Claude Code, herdr TUI | ✓ | ✓ |
 | [Kiri](https://runkiri.com) (docker, Compose, buildx) + lazydocker, kubectl, k9s, kubectx/kubens | ✓ | engine only + Docker's CLI |
 | NetBird | GUI | CLI |
-| Zed (AI disabled), Ghostty, JetBrainsMono Nerd Font | ✓ | |
+| Zed (AI disabled), Ghostty, Herdr app, JetBrainsMono Nerd Font | ✓ | |
 
 Containers run on [Kiri](https://runkiri.com) instead of Docker Desktop, Colima or Docker Engine: the usual `docker`, `docker compose` and `docker buildx` commands, on one small daemon.
 On macOS everything comes from Homebrew (Kiri from its own tap, in a small VM that starts at login).
@@ -46,6 +46,8 @@ dotfiles update
 Pulls the latest shared config, re-runs the installer with the profile this machine was set up with (it skips everything already installed), and reloads the shell.
 Most changes (zsh, prompt, git config) are live as soon as the pull finishes; the installer step picks up new tools and Zed settings.
 Your own settings are never overwritten (see Customizing).
+
+Releases are tagged `v<version>` ([releases](https://github.com/raine-works/.dotfiles/releases), [changelog](CHANGELOG.md)); `dotfiles version` shows which one a machine is on.
 
 ## Git identity
 

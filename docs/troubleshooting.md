@@ -10,7 +10,7 @@ The installer supports macOS and Linux with `apt`, on `x86_64` or `arm64`. Anyth
 
 ## An optional app did not install
 
-Casks, Zed, Ghostty, Claude Code, herdr, NetBird, Kiri and the Nerd Font print a warning and the run continues. The warning is repeated at the end with a link or hint. Re-run the installer to retry, or install the app yourself; an app already on your system is detected and skipped.
+Casks, Zed, Ghostty, Claude Code, herdr, the Herdr app, NetBird, Kiri and the Nerd Font print a warning and the run continues. The warning is repeated at the end with a link or hint. Re-run the installer to retry, or install the app yourself; an app already on your system is detected and skipped.
 
 ## A GitHub release asset was not found
 

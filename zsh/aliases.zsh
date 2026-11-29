@@ -45,6 +45,8 @@ aliases() {
 
 # dotfiles update: pull the shared config and re-run the installer with this
 # machine's profile (saved by install.sh), then reload the shell.
+# dotfiles version: the release this clone is on (v1.2.3, or v1.2.3-4-g<sha>
+# when it's 4 commits past it).
 dotfiles() {
   local profile_file="$HOME/.config/dotfiles/profile" profile
   case "$1" in
@@ -59,8 +61,12 @@ dotfiles() {
       fi
       exec zsh -l
       ;;
+    version)
+      git -C "$DOTFILES_DIR" describe --tags --match 'v[0-9]*' 2>/dev/null ||
+        print "unreleased ($(git -C "$DOTFILES_DIR" rev-parse --short HEAD))"
+      ;;
     *)
-      print -u2 "usage: dotfiles update"
+      print -u2 "usage: dotfiles update|version"
       return 1
       ;;
   esac

@@ -14,12 +14,23 @@ BREW_FORMULAE=(
     lazydocker kubernetes-cli k9s kubectx
 )
 
-# cask|path that means it's already installed (e.g. installed by hand, outside Homebrew)
+# cask|path that means it's already installed (e.g. installed by hand, outside Homebrew;
+# see app_present). herdr-app is the Herdr GUI; the herdr TUI formula is in both profiles.
 BREW_CASKS_DESKTOP=(
     "ghostty|/Applications/Ghostty.app"
     "zed|/Applications/Zed.app"
+    "herdr-app|/Applications/Herdr.app"
     "font-jetbrains-mono-nerd-font|$HOME/Library/Fonts/JetBrainsMonoNerdFont-Regular.ttf"
 )
+
+# True if the app or file is there; an /Applications path also counts in ~/Applications.
+app_present() {
+    [ -e "$1" ] && return 0
+    case "$1" in
+        /Applications/*) [ -e "$HOME$1" ] ;;
+        *) return 1 ;;
+    esac
+}
 
 ensure_brew_on_path() {
     local brew_bin
@@ -68,7 +79,7 @@ macos_install_packages() {
     for entry in "${BREW_CASKS_DESKTOP[@]}"; do
         IFS='|' read -r cask path <<<"$entry"
         case "$installed" in *" $cask "*) continue ;; esac
-        if [ -e "$path" ]; then
+        if app_present "$path"; then
             skip "$cask already installed"
             continue
         fi

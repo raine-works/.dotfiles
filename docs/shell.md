@@ -33,6 +33,7 @@ The shared zsh config lives in `zsh/zshrc` and is sourced from the first line of
 | `lanip` | Prints this machine’s LAN IP |
 | `aliases` | Fuzzy-finds an alias with fzf and puts it on the command line |
 | `dotfiles update` | Updates the dotfiles; see [Updating](updating.md) |
+| `dotfiles version` | Prints the release this clone is on; see [Updating](updating.md#which-version-youre-on) |
 
 ## Per-tool files
 
