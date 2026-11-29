@@ -23,7 +23,7 @@ Every installer step checks for what is already installed and skips it. Your fil
 - `config.local` for Ghostty is never overwritten.
 - Zed settings are merged again with your values winning, except that `disable_ai` stays `true`.
 
-The installer does not upgrade tools that are already installed; use Homebrew (`brew upgrade`) or apt for that.
+The installer does not upgrade tools that are already installed; use Homebrew (`brew upgrade`) or apt for that. Kiri is the exception: it updates itself on macOS, and on Linux, where it has no apt repository yet, the installer tells you when a newer version is out (see [Profiles](profiles.md#containers-kiri)).
 
 ## Which version you're on
 
