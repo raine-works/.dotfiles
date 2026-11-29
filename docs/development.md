@@ -14,7 +14,7 @@ This page is for changing the dotfiles themselves. The repository is used by sev
 | `lib/common.sh` | Logging, OS and architecture detection, helpers |
 | `lib/macos.sh` | Homebrew formulae and casks, Colima setup |
 | `lib/linux.sh` | apt packages, GitHub-release binaries, gh, Go, Docker, desktop apps |
-| `lib/tools.sh` | Languages, Claude Code, herdr, NetBird, config wiring |
+| `lib/tools.sh` | Languages, Claude Code, the herdr TUI, NetBird, config wiring |
 | `lib/git.sh` | GitHub login, SSH key and identity |
 | `lib/merge_jsonc.py` | Zed settings merge |
 | `scripts/smoke-check.sh` | Offline checks, also run in CI |

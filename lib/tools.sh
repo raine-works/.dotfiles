@@ -68,6 +68,8 @@ install_cli_apps() {
     fi
     ok "Claude Code"
 
+    # The herdr TUI, in both profiles. The desktop profile also gets the Herdr app (the GUI),
+    # with the other desktop apps.
     if has herdr; then
         skip "herdr already installed"
     else

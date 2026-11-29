@@ -27,10 +27,10 @@ When it finishes, you're dropped into a fresh zsh with everything loaded, includ
 | zsh config, starship prompt, git config | ✓ | ✓ |
 | Dev utilities: fzf, ripgrep, fd, bat, eza, zoxide, btop, tmux, tree, jq, lazygit, delta | ✓ | ✓ |
 | Node (nvm), Bun, Go, Rust (rustup), Python (uv) | ✓ | ✓ |
-| gh, Claude Code, herdr | ✓ | ✓ |
+| gh, Claude Code, herdr TUI | ✓ | ✓ |
 | Docker + lazydocker, kubectl, k9s, kubectx/kubens | ✓ | ✓ |
 | NetBird | GUI | CLI |
-| Zed (AI disabled), Ghostty, JetBrainsMono Nerd Font | ✓ | |
+| Zed (AI disabled), Ghostty, Herdr app, JetBrainsMono Nerd Font | ✓ | |
 
 On macOS everything comes from Homebrew, and Docker runs in a [Colima](https://github.com/abiosoft/colima) VM instead of Docker Desktop.
 Colima runs as a Homebrew service, so Docker is available after every login (`brew services stop colima` turns that off).
