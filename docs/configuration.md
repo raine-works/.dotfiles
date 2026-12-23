@@ -56,4 +56,4 @@ Zed rewrites its own `settings.json`, so the shared settings (`zed/settings.json
 
 ## Older layouts
 
-Earlier versions symlinked files into the repository. On every install the installer removes those links, and only links that point into the repository, so the user-owned files above can take their place.
+Earlier versions symlinked files into the repository. On every install the installer removes those links, and only links that point into the repository, so the user-owned files above can take their place. They also kept the git identity in `~/.gitconfig.local`: if you have that file, the installer includes it from `~/.gitconfig`.

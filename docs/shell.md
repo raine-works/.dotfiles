@@ -20,10 +20,10 @@ The shared zsh config lives in `zsh/zshrc` and is sourced from the first line of
 | `home`, `..`, `...`, `....` | Change directory |
 | `cl` | Clear the screen |
 | `reload` | `exec zsh` |
-| `ls`, `ll`, `la`, `lt` | eza listings (`lt` is a tree two levels deep); only when eza is installed |
+| `ls`, `ll`, `la`, `lt` | eza listings (`lt` is a tree two levels deep). Without eza, `ll` and `la` are `ls -lh` and `ls -lah`, and `ls` and `lt` aren't set. `lsa` is the same as `la` |
 | `cat` | `bat` without paging or decoration; only when bat is installed |
 | `fzfp` | fzf with a bat preview; only when bat is installed |
-| `lg` | lazygit |
+| `lg` | lazygit, when it's installed |
 | `chrome` | Opens Google Chrome (macOS only) |
 
 ## Functions
