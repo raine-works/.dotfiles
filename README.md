@@ -33,7 +33,7 @@ When it finishes, you're dropped into a fresh zsh with everything loaded, includ
 | Zed (AI disabled), Ghostty, Herdr app, JetBrainsMono Nerd Font | ✓ | |
 
 Containers run on [Kiri](https://runkiri.com) instead of Docker Desktop, Colima or Docker Engine: the usual `docker`, `docker compose` and `docker buildx` commands, on one small daemon.
-On macOS everything comes from Homebrew (Kiri from its own tap, in a small VM that starts at login).
+On macOS most of it comes from Homebrew (Kiri from its own tap, in a small VM that starts at login); Node, Bun, Rust, Claude Code and NetBird come from their own installers, and Python from uv.
 On Linux, packages come from apt, Kiri runs on the machine's own kernel as a systemd service, and the rest comes from each tool's official installer or GitHub releases.
 Machines set up with Docker before keep it until you remove it; the installer switches docker to Kiri and prints the commands.
 

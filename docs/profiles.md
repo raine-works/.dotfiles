@@ -14,7 +14,7 @@ The installer has two profiles. Both install the same shell setup and developer 
 
 ## macOS
 
-Everything comes from Homebrew, apart from the languages that have their own installers (Node, Bun and Rust).
+Everything comes from Homebrew, apart from what has its own installer on [both systems](#on-both-systems): Node, Bun, Rust, Python (through uv), Claude Code and NetBird.
 
 Formulae, for both profiles: git, curl, wget, jq, starship, zsh-autosuggestions, zsh-syntax-highlighting, fzf, ripgrep, fd, bat, eza, zoxide, btop, tmux, tree, lazygit, git-delta, go, uv, gh, herdr (the TUI), lazydocker, kubernetes-cli, k9s and kubectx.
 
@@ -48,7 +48,7 @@ Containers run on [Kiri](https://runkiri.com), a small, fast engine that speaks 
 
 - **macOS, both profiles:** Kiri.app, from Kiri's Homebrew tap, runs the engine in one small Linux VM and brings its own docker CLI, Compose and buildx. The installer runs `kiri setup --use --no-domains`: the `kiri` docker context, made current; the `docker` and `kiri` commands in `~/.kiri/bin`; the engine at login. Kiri updates itself. Open Kiri from Applications for its window and menu bar, and to turn on `*.kiri.local` names (they need your password).
 - **Linux, desktop:** the `kiri` package, the engine as the systemd service `kiri.service` on the machine's own kernel (no VM), with its docker CLI, Compose and buildx, and on x86-64 its window (`kiri ui`).
-- **Linux, server:** `kiri-lite`, the engine alone, so no GUI libraries, with Docker's CLI, Compose and buildx (`docker-ce-cli`, `docker-buildx-plugin`, `docker-compose-plugin`) from Docker's apt repository, without Docker's engine.
+- **Linux, server:** `kiri-lite`, the engine alone, so no GUI libraries, with Docker's CLI, Compose and buildx (`docker-ce-cli`, `docker-buildx-plugin`, `docker-compose-plugin`) from Docker's apt repository, without Docker's engine. A machine keeps the Kiri package it already has, so changing its profile doesn't swap `kiri` and `kiri-lite`.
 - **Linux, both:** `kiri host-access` adds you to the `kiri` group, which owns Kiri's socket (`/run/kiri/docker.sock`), and starts the service at boot. The group is root-equivalent, like the `docker` group. The final shell starts with it active, so you don't need to log out. docker gets a `kiri` context, made current unless you chose another. Kiri needs systemd: without it, the installer warns and skips containers. There's no apt repository for Kiri yet, so the installer doesn't upgrade it; when a newer version is out it says so, with the command (upgrading restarts the engine, which stops its containers).
 
 **Coming from Docker.** A machine set up before Kiri keeps Colima or Docker Engine, and its images and volumes, until you remove them (on macOS, Colima's login service is stopped so it doesn't take docker back at every login): the installer switches docker to the `kiri` context and prints the commands to remove the old engine once Kiri works for you. On Linux, Docker's CLI stays and talks to Kiri. While Docker Engine runs it keeps `/var/run/docker.sock`, which tools that ignore docker contexts (Testcontainers, docker-py, IDE plugins) use; Kiri links that path to itself when nothing else has it. On a Mac, `kiri import desktop-linux` copies Docker Desktop's images and volumes over (Colima's aren't supported).

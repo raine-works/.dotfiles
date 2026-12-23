@@ -49,7 +49,7 @@ The offline checks need no network:
 bash scripts/smoke-check.sh
 ```
 
-They check bash and zsh syntax and that the scripts run in strict mode, run `shellcheck` and `shfmt` when installed, parse the git, Zed and starship configs, check the Zed merge, and wire the configs into a scratch `HOME` twice, verifying that your own settings are kept, that no symlinks are created and that the repository stays clean. CI (`.github/workflows/shell-quality.yml`) runs the same script on every pull request and push to `master`.
+They check bash and zsh syntax and that the scripts run in strict mode, run `shellcheck` and `shfmt` when installed, parse the git, Zed and starship configs, check that `version.json` holds a `major.minor.patch` version, check the Zed merge, and wire the configs into a scratch `HOME` twice, verifying that your own settings are kept, that no symlinks are created and that the repository stays clean. CI (`.github/workflows/shell-quality.yml`) runs the same script on every pull request and push to `master`.
 
 To test a full server install in a throwaway container (needs a docker engine, such as Kiri; the container has no systemd, so the installer skips Kiri with a warning):
 
